@@ -170,11 +170,12 @@ let set_gen p start_pos block_len generator =
   let len = to_int block_len in
   let total_len = UArray.length a in
   (* Check bounds and block size *)
-  if 0 <= start_pos && (start_pos + block_len) <= (total_len) then
+  if 0 <= start_pos && block_len <= total_len - start_pos then
   let old_vals = uarray_get_range a i len in
+  let new_vals = Array.init len generator in
+  let a = reroot p in
   for j = 0 to len - 1 do
-    let new_val = generator (j) in
-    UArray.unsafe_set a (i + j) new_val
+    UArray.unsafe_set a (i + j) new_vals.(j)
   done;
   let t = ref !p in 
   p := BlockUpdated (i, old_vals, t); 
