@@ -33,8 +33,10 @@ Class Array := {
     arr_copy : forall A, wasm_parrayof A -> wasm_parrayof A;
   }.
 
-Notation " t .[ i ] " := (arr_get t i) (at level 5).
-Notation " t .[ i <- a ] " := (arr_set t i a) (at level 5).
+Notation "t .[ i ]" := (arr_get t i)
+  (at level 1, left associativity, format "t .[ i ]").
+Notation "t .[ i <- a ]" := (arr_set t i a)
+  (at level 1, left associativity, format "t .[ i <- a ]").
 
 (* Can't seem to assemble the type in OCaml since the type signature is not available *)
 

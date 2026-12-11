@@ -369,8 +369,8 @@ Proof.
     + rewrite nth_rcons nth_nseq size_nseq.
       case E: (i == wordsize - 1); move/ssrnat.eqnP: E => E.
       * rewrite {} E. rewrite_by (wordsize - (wordsize - 1) - 1 = 0).
-        by rewrite_by (wordsize - 1 < wordsize - 1 = false).
-      * rewrite_by (i < wordsize - 1 = true).
+        by rewrite_by ((wordsize - 1 < wordsize - 1) = false).
+      * rewrite_by ((i < wordsize - 1) = true).
         rewrite in_cons in_nil Bool.orb_false_r.
         rewrite_by ((Z.of_nat (wordsize - i - 1) == 0%Z) = (wordsize - i - 1 == 0)).
         apply gtn_eqF. move/leP: I E. move: WS.wordsize_not_zero. rewrite/wordsize. by lias.
@@ -832,7 +832,7 @@ Proof.
       by rewrite Zdiv.Zmod_small; lias.
     + move/eqP: r0 => r0. case R => {} R; last by lias.
       have E1: ((v1 - modulus) mod v2 >=? 0)%Z; first by apply/geb_spec0; lias. rewrite E1.
-      have E2: ((v1 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
+      have E2: (((v1 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
       rewrite_by (modulus - v1 = - (v1 - modulus))%Z. rewrite Z.div_opp_l_nz => //.
       rewrite_by ((v2 * - (- ((v1 - modulus) / v2) - 1) + ((v1 - modulus) mod v2 - v2))
                   = (v2 * ((v1 - modulus) / v2) + (v1 - modulus) mod v2))%Z.
@@ -852,7 +852,7 @@ Proof.
       rewrite_by (v1 mod modulus + 0 = v1 mod modulus)%Z. rewrite Zdiv.Zmod_mod.
       by rewrite Zdiv.Zmod_small; lias.
     + move/eqP: r0 => r0. case R => {} R; first by lias.
-      have E1: (v1 mod (v2 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias. rewrite E1.
+      have E1: ((v1 mod (v2 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias. rewrite E1.
       have E2: (v1 >=? 0)%Z; first by apply/geb_spec0; lias. rewrite E2.
       rewrite_by (modulus - v2 = - (v2 - modulus))%Z. rewrite Z.div_opp_r_nz => //.
       rewrite_by (v2 * - (- (v1 / (v2 - modulus)) - 1) + (v1 mod (v2 - modulus) - (v2 - modulus))
@@ -882,9 +882,9 @@ Proof.
     + move/eqP: r0 => r0. case R => {} R; first by lias.
       have r0': ((modulus - v1) mod (v2 - modulus) <> 0)%Z.
       { rewrite_by (modulus - v1 = - (v1 - modulus))%Z. rewrite Z.mod_opp_l_nz => //. by lias. }
-      have E1: ((v1 - modulus) mod (v2 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias.
+      have E1: (((v1 - modulus) mod (v2 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias.
       rewrite E1.
-      have E2: ((v1 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
+      have E2: (((v1 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
       rewrite_by (modulus - v2 = - (v2 - modulus))%Z. rewrite Z.div_opp_r_nz => //.
       rewrite_by (modulus - v1 = - (v1 - modulus))%Z. rewrite Z.div_opp_l_nz => //.
       rewrite_by (v2 * - - (- (- ((v1 - modulus) / (v2 - modulus)) - 1) - 1)
