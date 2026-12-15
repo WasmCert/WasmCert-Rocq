@@ -195,15 +195,16 @@ Ltac uapply H :=
   end;
   try exact H.
 
-(** A useful lemma to link the results of [Scheme Equality] to [Equality.axiom]. **)
-Lemma eq_dec_Equality_axiom : forall t (eq_dec : forall x y : t, {x = y} + {x <> y}),
+(** A useful lemma to link the results of [Scheme Equality] to [Equality.axiom].
+    Transparent: its type [reflect] is computational, and the programs that use the
+    equality of [eqType]s compute with it. **)
+Definition eq_dec_Equality_axiom : forall t (eq_dec : forall x y : t, {x = y} + {x <> y}),
   let eqb v1 v2 := is_left (eq_dec v1 v2) in
   Equality.axiom eqb.
 Proof.
-  move=> t eq_dec eqb x y. rewrite /eqb. case: (eq_dec x y).
-  - move=> E. by apply/ReflectT.
-  - move=> E. by apply/ReflectF.
-Qed.
+  move=> t eq_dec eqb x y. rewrite /eqb.
+  case: (eq_dec x y) => E; [exact: ReflectT | exact: ReflectF].
+Defined.
 
 (** A useful lemma for the converse: getting a [_ep_dec] from an [Equality.axiom]. **)
 Definition Equality_axiom_eq_dec t (eqb : t -> t -> bool) (A : Equality.axiom eqb) :
