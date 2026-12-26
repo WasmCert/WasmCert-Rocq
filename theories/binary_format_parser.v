@@ -845,26 +845,41 @@ Definition language : [ Language ] := Fix Language (fun k rec =>
     (((fun x y => (x, y)) <$> parse_block_type) <*> bes_end_with_x0b_or_x05_ctd_aux) in
   let parse_if :=
     (fun '(x, (y, z)) => BI_if x y z) <$> (exact_byte x04 &> parse_if_body) in
-  let parse_be :=
-    parse_unreachable <|>
-    parse_nop <|>
-    parse_block <|>
-    parse_loop <|>
-    parse_if <|>
-    parse_br <|>
-    parse_br_if <|>
-    parse_br_table <|>
-    parse_return <|>
-    parse_call <|>
-    parse_call_indirect <|>
-    parse_return_call <|>
-    parse_return_call_indirect <|>
-    parse_reference_instruction <|>
-    parse_parametric_instruction <|>
-    parse_variable_instruction <|>
-    parse_table_instruction <|>
-    parse_memory_instruction <|>
-    parse_numeric_instruction in
+  (* Inspect but do not consume the opcode. Each selected parser still
+     checks its own prefix and immediates. Keep ordered alternatives
+     for the two prefixes shared between instruction families. *)
+  let parse_be := @MkParser Toks byte M basic_instruction k (fun m h ts =>
+    match Success.getTok ts with
+    | None => Category.fail
+    | Some tok =>
+      let p : be_parser k :=
+        match Success.value tok with
+        | x00 => parse_unreachable
+        | x01 => parse_nop
+        | x02 => parse_block
+        | x03 => parse_loop
+        | x04 => parse_if
+        | x0c => parse_br
+        | x0d => parse_br_if
+        | x0e => parse_br_table
+        | x0f => parse_return
+        | x10 => parse_call
+        | x11 => parse_call_indirect
+        | x12 => parse_return_call
+        | x13 => parse_return_call_indirect
+        | x1a | x1b | x1c => parse_parametric_instruction
+        | x20 | x21 | x22 | x23 | x24 => parse_variable_instruction
+        | x25 | x26 => parse_table_instruction
+        | x28 | x29 | x2a | x2b | x2c | x2d | x2e | x2f
+        | x30 | x31 | x32 | x33 | x34 | x35 | x36 | x37
+        | x38 | x39 | x3a | x3b | x3c | x3d | x3e | x3f | x40 => parse_memory_instruction
+        | xd0 | xd1 | xd2 => parse_reference_instruction
+        | xfc => parse_table_instruction <|> parse_memory_instruction <|> parse_numeric_instruction
+        | xfd => parse_memory_instruction <|> parse_numeric_instruction
+        | _ => parse_numeric_instruction
+        end in
+      runParser p h ts
+    end) in
   let parse_bes_end_with_x0b :=
     (exact_byte x0b $> nil) <|>
     ((cons <$> parse_be) <*> bes_end_with_x0b_aux) in
